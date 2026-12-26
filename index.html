@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAVDO HISOBI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#142b49;color:white;padding:20px}
+header h2{margin:0 0 6px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px;background:white}
+nav button{white-space:nowrap;border:0;padding:11px 14px;border-radius:8px;background:#e9eef5}
+nav button.active{background:#1769aa;color:white}
+main{padding:15px;max-width:1100px;margin:auto}
+section{display:none}
+section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.card{background:white;padding:16px;border-radius:12px;box-shadow:0 2px 8px #0000000b}
+.card small{color:#65738a}
+.card h2{margin:10px 0 0;font-size:22px}
+form,.panel{background:white;padding:16px;border-radius:12px;margin:12px 0}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd5e0;border-radius:7px}
+label{font-size:13px;font-weight:bold}
+.action{background:#1769aa;color:white;border:0;padding:12px 17px;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #e5e9ef;text-align:left}
+.tablewrap{overflow-x:auto;margin-top:12px}
+h3{margin-top:22px}
+.danger{background:#b52c37;color:white;border:0;padding:7px;border-radius:6px}
+.note{color:#65738a;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>📦 SAVDO HISOBI</h2>
+<small>Ombor • Savdo • Qarz • Foyda</small>
+</header>
+<nav id="nav">
+<button class="active" data-tab="home">Bosh sahifa</button>
+<button data-tab="products">Mahsulotlar</button>
+<button data-tab="customers">Mijozlar</button>
+<button data-tab="suppliers">Ta’minotchilar</button>
+<button data-tab="sales">Savdo</button>
+<button data-tab="payments">To‘lovlar</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h3>Umumiy holat</h3>
+<div class="cards">
+<div class="card"><small>Jami savdo</small><h2 id="totalSales">0</h2></div>
+<div class="card"><small>Jami foyda</small><h2 id="profit">0</h2></div>
+<div class="card"><small>Mijozlar qarzi</small><h2 id="receivable">0</h2></div>
+<div class="card"><small>Bizning qarzimiz</small><h2 id="payable">0</h2></div>
+<div class="card"><small>Ombor qiymati</small><h2 id="stockValue">0</h2></div>
+</div>
+<h3>Oxirgi savdolar</h3>
+<div class="tablewrap"><table><thead><tr><th>Sana</th><th>Mijoz</th><th>Mahsulot</th><th>Kg</th><th>Summa</th></tr></thead><tbody id="recent"></tbody></table></div>
+</section>
+
+<section id="products">
+<h3>Mahsulot qo‘shish</h3>
+<form id="productForm">
+<label>Mahsulot nomi</label><input id="pname" required>
+<label>Kirim narxi (1 kg)</label><input id="pcost" type="number" min="0" required>
+<label>Sotuv narxi (1 kg)</label><input id="pprice" type="number" min="0" required>
+<label>Boshlang‘ich miqdor (kg)</label><input id="pqty" type="number" min="0" step="0.01" required>
+<button class="action">Mahsulotni saqlash</button>
+</form>
+<h3>Ombordagi mahsulotlar</h3>
+<div class="tablewrap"><table><thead><tr><th>Mahsulot</th><th>Kirim narxi</th><th>Sotuv narxi</th><th>Qoldiq kg</th></tr></thead><tbody id="productRows"></tbody></table></div>
+</section>
+
+<section id="customers">
+<h3>Mijoz qo‘shish</h3>
+<form id="customerForm">
+<label>Mijoz ismi</label><input id="cname" required>
+<label>Telefon</label><input id="cphone">
+<button class="action">Mijozni saqlash</button>
+</form>
+<h3>Mijozlar va qarzlari</h3>
+<div class="tablewrap"><table><thead><tr><th>Mijoz</th><th>Telefon</th><th>Qarzi</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+</section>
+
+<section id="suppliers">
+<h3>Ta’minotchidan yuk olish</h3><form id="supplierForm">
+<label>Ta’minotchi nomi</label><input id="sname" required>
+<label>Mahsulot nomi</label><input id="sproduct" required>
+<label>Miqdor (kg)</label><input id="sqty" type="number" min="0.01" step="0.01" required>
+<label>1 kg kirim narxi</label><input id="scost" type="number" min="0" required>
+<label>To‘langan pul</label><input id="spaid" type="number" min="0" value="0" required>
+<label>Sana</label><input id="sdate" type="date" required>
+<button class="action">Kirimni saqlash</button>
+</form>
+<h3>Ta’minotchilar qarzi</h3>
+<div class="tablewrap"><table><thead><tr><th>Ta’minotchi</th><th>Mahsulot</th><th>Kg</th><th>Jami</th><th>Qarz</th></tr></thead><tbody id="supplierRows"></tbody></table></div>
+</section>
+
+<section id="sales">
+<h3>Yangi savdo</h3>
+<form id="saleForm">
+<label>Mijoz</label><select id="saleCustomer" required></select>
+<label>Mahsulot</label><select id="saleProduct" required></select>
+<label>Miqdor (kg)</label><input id="saleQty" type="number" min="0.01" step="0.01" required>
+<label>1 kg sotuv narxi</label><input id="salePrice" type="number" min="0" required>
+<label>To‘langan pul</label><input id="salePaid" type="number" min="0" value="0" required>
+<label>Sotuvchi</label><select id="seller"><option>Administrator</option><option>1-sotuvchi</option><option>2-sotuvchi</option></select>
+<label>Sana</label><input id="saleDate" type="date" required>
+<button class="action">Savdoni saqlash</button>
+</form>
+<h3>Savdolar tarixi</h3>
+<div class="tablewrap"><table><thead><tr><th>Sana</th><th>Mijoz</th><th>Mahsulot</th><th>Kg</th><th>Jami</th><th>Qarz</th><th>Sotuvchi</th></tr></thead><tbody id="saleRows"></tbody></table></div>
+</section>
+
+<section id="payments">
+<h3>Mijozdan qarz to‘lovi</h3>
+<form id="paymentForm">
+<label>Mijoz</label><select id="payCustomer" required></select>
+<label>To‘lov summasi</label><input id="payAmount" type="number" min="1" required>
+<label>Sana</label><input id="payDate" type="date" required>
+<button class="action">To‘lovni saqlash</button>
+</form>
+<h3>To‘lovlar tarixi</h3>
+<div class="tablewrap"><table><thead><tr><th>Sana</th><th>Mijoz</th><th>Summa</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+<h3>Ta’minotchiga qarz to‘lovi</h3>
+<form id="supplierPaymentForm">
+<label>Ta’minotchi</label><select id="paySupplier" required></select>
+<label>To‘lov summasi</label><input id="supplierPayAmount" type="number" min="1" required>
+<label>Sana</label><input id="supplierPayDate" type="date" required>
+<button class="action">Ta’minotchiga to‘lovni saqlash</button>
+</form>
+<div class="tablewrap"><table><thead><tr><th>Sana</th><th>Ta’minotchi</th><th>Summa</th></tr></thead><tbody id="supplierPaymentRows"></tbody></table></div>
+</section>
+<p class="note">Ma’lumotlar ushbu brauzerda saqlanadi. Hozircha boshqa telefonlar bilan sinxronlash yoqilmagan.</p>
+</main>
+<script>
+const load=k=>JSON.parse(localStorage.getItem(k)||"[]");
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let products=load("products"),customers=load("customers"),suppliers=load("suppliers"),sales=load("sales"),payments=load("payments"),supplierPayments=load("supplierPayments");
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString("uz-UZ")+" so‘m";
+const today=()=>new Date().toISOString().slice(0,10);
+["sdate","saleDate","payDate","supplierPayDate"].forEach(id=>$(id).value=today());
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll("main section").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");$(b.dataset.tab).classList.add("active");
+});
+
+function render(){
+products=load("products");customers=load("customers");suppliers=load("suppliers");sales=load("sales");payments=load("payments");supplierPayments=load("supplierPayments");$("productRows").innerHTML=products.map(p=><tr><td>${p.name}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.qty.toFixed(2)}</td></tr>).join("");
+$("customerRows").innerHTML=customers.map(c=><tr><td>${c.name}</td><td>${c.phone||"-"}</td><td>${money(customerDebt(c.id))}</td></tr>).join("");
+$("supplierRows").innerHTML=suppliers.map(s=><tr><td>${s.name}</td><td>${s.product}</td><td>${s.qty}</td><td>${money(s.total)}</td><td>${money(s.debt)}</td></tr>).join("");
+$("saleRows").innerHTML=sales.map(s=><tr><td>${s.date}</td><td>${s.customerName}</td><td>${s.productName}</td><td>${s.qty}</td><td>${money(s.total)}</td><td>${money(s.debt)}</td><td>${s.seller}</td></tr>).join("");
+$("paymentRows").innerHTML=payments.map(p=><tr><td>${p.date}</td><td>${p.name}</td><td>${money(p.amount)}</td></tr>).join("");
+$("supplierPaymentRows").innerHTML=supplierPayments.map(p=><tr><td>${p.date}</td><td>${p.name}</td><td>${money(p.amount)}</td></tr>).join("");
+$("saleCustomer").innerHTML=customers.map(c=><option value="${c.id}">${c.name}</option>).join("");
+$("payCustomer").innerHTML=$("saleCustomer").innerHTML;
+$("saleProduct").innerHTML=products.map(p=><option value="${p.id}">${p.name} (${p.qty} kg)</option>).join("");
+$("paySupplier").innerHTML=[...new Set(suppliers.map(s=>s.name))].map(n=><option>${n}</option>).join("");
+let total=sales.reduce((a,s)=>a+s.total,0);
+let profit=sales.reduce((a,s)=>a+(s.price-s.cost)*s.qty,0);
+$("totalSales").textContent=money(total);
+$("profit").textContent=money(profit);
+$("receivable").textContent=money(sales.reduce((a,s)=>a+s.debt,0));
+$("payable").textContent=money(suppliers.reduce((a,s)=>a+s.debt,0));
+$("stockValue").textContent=money(products.reduce((a,p)=>a+p.qty*p.cost,0));
+$("recent").innerHTML=sales.slice(-5).reverse().map(s=><tr><td>${s.date}</td><td>${s.customerName}</td><td>${s.productName}</td><td>${s.qty}</td><td>${money(s.total)}</td></tr>).join("");
+}
+function customerDebt(c){return sales.filter(s=>s.customerId===c).reduce((a,s)=>a+s.debt,0)}
+$("productForm").onsubmit=e=>{
+e.preventDefault();products.push({id:Date.now(),name:$("pname").value,cost:+$("pcost").value,price:+$("pprice").value,qty:+$("pqty").value});
+save("products",products);e.target.reset();render();
+};
+$("customerForm").onsubmit=e=>{
+e.preventDefault();customers.push({id:Date.now(),name:$("cname").value,phone:$("cphone").value});
+save("customers",customers);e.target.reset();render();
+};
+$("supplierForm").onsubmit=e=>{
+e.preventDefault();let qty=+$("sqty").value,cost=+$("scost").value,total=qty*cost,paid=+$("spaid").value;
+let name=$("sproduct").value;
+let p=products.find(x=>x.name.toLowerCase()===name.toLowerCase());
+if(p){p.qty+=qty;p.cost=cost;save("products",products)}
+else{products.push({id:Date.now(),name,cost,price:cost,qty});save("products",products)}
+suppliers.push({id:Date.now(),name:$("sname").value,product:name,qty,total,debt:Math.max(0,total-paid)});
+if(paid>0)supplierPayments.push({name:$("sname").value,amount:paid,date:$("sdate").value});
+save("suppliers",suppliers);save("supplierPayments",supplierPayments);e.target.reset();$("sdate").value=today();render();
+};
+$("saleForm").onsubmit=e=>{
+e.preventDefault();let p=products.find(x=>x.id===+$("saleProduct").value),c=customers.find(x=>x.id===+$("saleCustomer").value),qty=+$("saleQty").value;
+if(!p||!c)return alert("Avval mijoz va mahsulot qo‘shing");
+if(qty>p.qty)return alert("Omborda buncha mahsulot yo‘q");
+let total=qty*+$("salePrice").value,paid=+$("salePaid").value;
+if(paid>total)return alert("To‘lov savdo summasidan katta");
+sales.push({date:$("saleDate").value,customerId:c.id,customerName:c.name,productName:p.name,qty,price:+$("salePrice").value,cost:p.cost,total,debt:total-paid,seller:$("seller").value});
+p.qty-=qty;save("products",products);save("sales",sales);e.target.reset();$("saleDate").value=today();render();};
+$("paymentForm").onsubmit=e=>{
+e.preventDefault();let c=customers.find(x=>x.id===+$("payCustomer").value),amount=+$("payAmount").value;
+if(!c)return alert("Mijoz tanlang");
+let debt=customerDebt(c.id);if(amount>debt)return alert("To‘lov qarzdan katta");
+let left=amount;
+sales.filter(s=>s.customerId===c.id&&s.debt>0).forEach(s=>{let n=Math.min(left,s.debt);s.debt-=n;left-=n});
+payments.push({name:c.name,amount,date:$("payDate").value});
+save("sales",sales);save("payments",payments);e.target.reset();$("payDate").value=today();render();
+};
+$("supplierPaymentForm").onsubmit=e=>{
+e.preventDefault();let name=$("paySupplier").value,amount=+$("supplierPayAmount").value;
+let debt=suppliers.filter(s=>s.name===name).reduce((a,s)=>a+s.debt,0);
+if(!name)return alert("Ta’minotchi tanlang");
+if(amount>debt)return alert("To‘lov qarzdan katta");
+let left=amount;
+suppliers.filter(s=>s.name===name&&s.debt>0).forEach(s=>{let n=Math.min(left,s.debt);s.debt-=n;left-=n});
+supplierPayments.push({name,amount,date:$("supplierPayDate").value});
+save("suppliers",suppliers);save("supplierPayments",supplierPayments);e.target.reset();$("supplierPayDate").value=today();render();
+};
+render();
+</script>
+</body>
+</html>
